@@ -21,6 +21,14 @@ transformers
 pydantic
 langchain-community
 
+
+firebase-admin
+python-jose[cryptography]
+razorpay
+passlib==1.7.4
+bcrypt==4.0.1
+google-auth
+
 # Temp
 langchain-openai
 ollama

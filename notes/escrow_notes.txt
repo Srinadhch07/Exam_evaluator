@@ -1,0 +1,54 @@
+milestones architecture
+------------------------
+{
+  "_id": "milestone_id",
+  "project_id": "project_id",
+  "title": "Frontend Development",
+  "amount": 10000,
+  "order": 1,
+  "status": "pending"
+}
+Status:
+-------
+pending
+funded
+in_progress
+submitted
+approved
+released
+disputed
+
+payment doc
+-----------
+{
+  "_id": "payment_id",
+  "milestone_id": "milestone_id",
+  "student_id": "user_id",
+  "amount": 10000,
+  "gateway": "razorpay",
+  "gateway_payment_id": "pay_xxx",
+  "status": "holding",
+  "created_at": "timestamp"
+}
+Escrow ledger
+-------------
+{
+  "_id": "ledger_id",
+  "milestone_id": "milestone_id",
+  "amount": 10000,
+  "from": "student_id",
+  "to": "professional_id",
+  "status": "holding",
+  "type": "escrow"
+}
+status
+--------
+holding
+released
+refunded
+
+PAYMENT SYSTEMS:
+----------------
+1. Wallet system
+2. Auto Transfer
+

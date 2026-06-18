@@ -383,3 +383,5 @@ MAANF Compact version
     size: A4;
     margin: 0.6in 0.65in;
 }
+
+

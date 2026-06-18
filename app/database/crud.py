@@ -1,5 +1,5 @@
 
-from app.config.config import users_collection, user_preferences, dairy_entries_collection, book_collection, conversations, user_notification_collection
+from app.config.database import users_collection
 from bson import ObjectId
 import hashlib
 from passlib.hash import bcrypt
@@ -75,7 +75,6 @@ async def get_user_by_id(user_id: str):
 
     return user
 
-
 async def update_user(user_id: str, update_data: dict):
 
     user = await users_collection.update_one({"_id": ObjectId(user_id)}, {"$set": update_data})
@@ -83,10 +82,6 @@ async def update_user(user_id: str, update_data: dict):
 
 async def delete_user(user_id: str):
     result = await users_collection.delete_one({"_id": ObjectId(user_id)})
-    await dairy_entries_collection.delete_many({"user_id": user_id})
-    await user_notification_collection.delete_many({"user_id": user_id})
-    await conversations.delete_many({"user_id": user_id})
-    await book_collection.delete_many({"user_id": ObjectId(user_id)})
     # Update related data.
     return result.deleted_count > 0 
 
@@ -110,24 +105,6 @@ async def update_user_profile(db, user_id: str, update_data: dict):
     updated_user = await db["users"].find_one({"_id": ObjectId(user_id)})
     return updated_user
 
-async def count_dairy_entries(user_id: str):
-    # total_dairy_entries = await dairy_entries_collection.count_documents({"user_id": user_id, "book_generated": False})
-    total_dairy_entries = await dairy_entries_collection.count_documents({"user_id": user_id})
-    return total_dairy_entries or 0
-
-async def count_dairy_entries_in_library(user_id: str):
-    total_dairy_entries = await dairy_entries_collection.count_documents({"user_id": user_id})
-    return total_dairy_entries or 0
-
-async def count_books(user_id: str):
-    total_books = await book_collection.count_documents({"user_id": user_id})
-    return total_books or 0
-
-async def get_user_preferences_by_id(user_id: str):
-    user = await users_collection.find_one({"_id": ObjectId(user_id)})
-    if user:
-        user["_id"] = str(user["_id"])
-    return user
 
 async def get_user_by_apple_id(apple_id: str):
     return await users_collection.find_one({"apple_id": apple_id})

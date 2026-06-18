@@ -1,4 +1,4 @@
-from fastapi import  RE, HTTPException
+from fastapi import  Request, HTTPException
 from app.database.admin_auth_crud import get_admin_by_id
 
 from app.auth.jwt_handler import verify_token, admin_verify_token
@@ -6,7 +6,6 @@ from app.auth.jwt_handler import verify_token, admin_verify_token
 
 async def get_current_admin(request: Request):
     auth_header = request.headers.get("Authorization")
-    print(f'[Get Current Admin]: {auth_header}')
     if not auth_header or not auth_header.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Authorization header missing")
     token = auth_header.split(" ")[1]

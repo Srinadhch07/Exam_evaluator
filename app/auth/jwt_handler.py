@@ -5,7 +5,7 @@ import asyncio
 from fastapi import HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from dotenv import load_dotenv
-from app.config.config import users_collection, admin_collection
+from app.config.database import users_collection, admins_collection
 from bson import ObjectId
 
 load_dotenv()

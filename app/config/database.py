@@ -19,6 +19,15 @@ users_collection = async_db["users"]
 exams_collection = async_db["exams"]
 exam_results_collection = async_db["results"]
 resume_evaluations_collection = async_db["resume_evaluations"]
+projects_collection = async_db["projects"]
+milestones_collection = async_db["milestones"]
+payments_collection = async_db["milestones"]
+escrow_ledger_collection = async_db["escrow_ledgers"]
+wallet_collection = async_db["wallets"]
+wallet_transactions_collection = async_db["wallet_transactions"]
+subscriptions_collection = async_db["subscriptions"]
+
+
 
 # Sync collections
 sync_resume_evaluations_collection = sync_db["resume_evaluations"]

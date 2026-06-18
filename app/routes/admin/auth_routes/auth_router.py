@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException,Request, Response, Depends
-from app.schemas import schemas
+from app.schemas.v1 import schemas
 from app.database import admin_auth_crud
 from app.auth.jwt_handler import create_access_token
 from passlib.hash import bcrypt

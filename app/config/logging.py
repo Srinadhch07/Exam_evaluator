@@ -3,6 +3,8 @@ import os
 from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
+
+os.environ["G_MESSAGES_DEBUG"] = "none"
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 
 # Get project root based on this file location
@@ -42,5 +44,3 @@ def init_logging_system():
     if not logger.handlers:
         logger.addHandler(console_handler)
         logger.addHandler(file_handler)
-
-init_logging_system()

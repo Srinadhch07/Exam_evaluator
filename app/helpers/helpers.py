@@ -15,6 +15,10 @@ def generate_random_text():
     chars = "abcdefghijklmnopqrstyouvxyz1234567890"
     return ''.join(random.choice(chars) for _ in range(10))
 
+def generate_uniqueid():
+    chars = "abcdefghijklmnopqrstyouvxyz1234567890"
+    return ''.join(random.choice(chars) for _ in range(6)).upper()
+    
 def generate_otp(length=6):
     if length <= 0:
         raise ValueError("OTP length must be greater than 0")

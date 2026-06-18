@@ -1,5 +1,12 @@
-2026-02-26 13:33:56,879 - ERROR - app - EncodeError at C:\Users\Srina\AppData\Local\Programs\Python\Python314\Lib\json\encoder.py:182 : Object of type HttpUrl is not JSON serializable
-2026-02-26 14:23:57,317 - DEBUG - app.routes.user.user_routes.v1.routes - Pdf task started
-2026-02-26 14:23:57,333 - DEBUG - app.routes.user.user_routes.v1.routes - Pdf Task finished
-2026-02-26 17:29:15,684 - DEBUG - app.routes.user.user_routes.v1.routes - Pdf task started
-2026-02-26 17:29:22,763 - DEBUG - app.routes.user.user_routes.v1.routes - Pdf Task finished
+2026-03-20 12:44:27,545 - DEBUG - app.routes.user.auth_routes.student.auth_router - Register mail: user@example.com
+2026-03-20 12:45:00,158 - DEBUG - app.routes.user.auth_routes.student.auth_router - Register mail: srinadhch03@gmail.com
+2026-03-20 12:45:31,448 - DEBUG - app.routes.user.auth_routes.student.auth_router - Register mail: srinadhch03@gmail.com
+2026-03-20 12:45:31,486 - WARNING - passlib.handlers.bcrypt - (trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "E:\Backend developer\fastpisetup\.venv\Lib\site-packages\passlib\handlers\bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+2026-03-20 12:45:31,490 - DEBUG - passlib.handlers.bcrypt - detected 'bcrypt' backend, version '<unknown>'
+2026-03-20 12:45:31,494 - DEBUG - passlib.handlers.bcrypt - 'bcrypt' backend lacks $2$ support, enabling workaround
+2026-03-20 12:45:31,929 - ERROR - app - ValueError at E:\Backend developer\fastpisetup\.venv\Lib\site-packages\passlib\handlers\bcrypt.py:655 : password cannot be longer than 72 bytes, truncate manually if necessary (e.g. my_password[:72])

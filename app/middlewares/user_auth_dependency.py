@@ -1,7 +1,7 @@
 from fastapi import Request, HTTPException, Depends
 from app.auth.jwt_handler import verify_token
 from app.database.crud import get_user_by_id
-from app.helpers.package_checker import check_and_apply_default_package
+# from app.helpers.package_checker import check_and_apply_default_package
 
 async def get_current_user(request: Request):
     auth_header = request.headers.get("Authorization")
@@ -23,7 +23,7 @@ async def get_current_user(request: Request):
             raise HTTPException(status_code=403, detail="User is blocked")
         if not user.get("is_auth", False):
             raise HTTPException(status_code=401, detail="User is not logged in")
-        await check_and_apply_default_package(user)
+        # await check_and_apply_default_package(user)
         request.state.user = user
         return user
     except HTTPException as e:

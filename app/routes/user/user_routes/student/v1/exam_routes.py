@@ -10,7 +10,7 @@ import logging
 from app.agents.v1.langgraph.exam_generation_graph import exam_generation_graph,generate_long_questions_graph
 from app.tasks.evaluation_tasks import evaluate_long_exam
 from app.config.database import exams_collection, exam_results_collection
-from app.schemas.exam_schema import ExamCreate, EvaluateExamRequest
+from app.schemas.v1.exam_schema import ExamCreate, EvaluateExamRequest
 from app.utils.generate_ai_response import generate_ai_suggestions
 from app.helpers.helpers import serialize_doc
 

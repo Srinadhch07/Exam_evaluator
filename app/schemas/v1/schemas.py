@@ -5,9 +5,14 @@ import re
 
 class UserCreate(BaseModel):
     name: str
-    email: str
+    email: EmailStr
+    phone: str
     password: str
-    signup_method: str = "credentials"
+    confirm_password: str
+    stream: str
+    specialization: str
+    study_year: str
+    college_name: str
     
 class OAuthRequest(BaseModel):
     access_token: str = Field(..., min_length=1, description="OAuth access token from Google")
@@ -20,6 +25,7 @@ class LoginRequest(BaseModel):
     
     class Config:
         extra = "forbid"
+
 class VERIFYOTP(BaseModel):
     email: EmailStr
     otp: str
@@ -28,7 +34,6 @@ class VERIFYOTP(BaseModel):
     
     class Config:
         extra = "forbid"
-
 
 class AdminLoginRequest(BaseModel):
     email: EmailStr

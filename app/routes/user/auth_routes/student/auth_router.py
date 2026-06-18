@@ -1,28 +1,30 @@
-#v2
-from fastapi import APIRouter, HTTPException,Request
-from app.schemas import schemas
-from app.database import crud
-from app.auth.jwt_handler import create_access_token
-from passlib.hash import bcrypt
-from app.validators import basic_validators
-from app.auth.jwt_handler import create_access_token
-from fastapi.responses import RedirectResponse
 import httpx
-from dotenv import load_dotenv
 import os
-from app.helpers import helpers
-from datetime import datetime, timedelta
-from app.services import send_mail
-from google.oauth2 import id_token
-from google.auth.transport import requests as google_requests
 from jose import jwt
-import httpx
-from app.models import auth_models
+from dotenv import load_dotenv
+from passlib.hash import bcrypt
+from google.oauth2 import id_token
+from jwt.algorithms import RSAAlgorithm
+from datetime import datetime, timedelta
+from fastapi import APIRouter, HTTPException,Request
+from google.auth.transport import requests as google_requests
+
+from app.database import crud
+from app.helpers import helpers
+from app.services import send_mail
+from app.schemas.v1 import schemas
+from app.schemas.v1 import auth_schema
+from app.validators import basic_validators
+from app.helpers.timezone_utils import now_utc
+from app.auth.jwt_handler import create_access_token
 from app.helpers.helpers import serialize_doc, serialize_docs
 from app.database.subscription_crud import get_package_by_name
-from app.helpers.timezone_utils import now_utc
-from app.config.config import countries_collection
-router = APIRouter()
+import logging
+
+router = APIRouter(tags=["Student Authentication"])
+
+logger = logging.getLogger(__name__)
+
 load_dotenv()
 
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
@@ -34,10 +36,9 @@ APPLE_CLIENT_ID = os.getenv("APPLE_CLIENT_ID")
 
 @router.post("/register")
 async def register(payload: schemas.UserCreate, request: Request):
-    try:
         payload.email = payload.email.strip().lower()
         payload.name = payload.name.strip()
-        
+        logger.debug(f"Register mail: {payload.email}")
         if payload.email and not basic_validators.is_valid_name(payload.name):
             raise HTTPException(status_code=400, detail="Invalid name format.")
         
@@ -51,15 +52,11 @@ async def register(payload: schemas.UserCreate, request: Request):
                 raise HTTPException(status_code=400, detail="Email already registered.")
             else:
                 otp = helpers.generate_otp()
-                otp_expiry = datetime.utcnow() + timedelta(minutes=5)
+                otp_expiry = now_utc() + timedelta(minutes=5)
                 existing_user = await crud.update_user(existing_user["_id"], {"otp": otp, "otp_expiry": otp_expiry})
                 mail_sent = await send_mail.send_otp_email(existing_user, existing_user["otp"])
                 if mail_sent:
-                    return {
-                        "message": "OTP sent successfully",
-                        "user_id": str(existing_user["_id"]),
-                        "email": existing_user["email"]
-                    }
+                       return { "status": True, "message": "OTP sent successfully", "data": {  "message": "OTP sent successfully", "user_id": str(existing_user["_id"]), "email": existing_user["email"]}}
 
         if not basic_validators.is_strong_password(payload.password):
             raise HTTPException(
@@ -71,67 +68,49 @@ async def register(payload: schemas.UserCreate, request: Request):
         otp_expiry = datetime.utcnow() + timedelta(minutes=5)
         
         payload_dict = payload.dict()
-        package = await get_package_by_name("Default")
+        payload_dict["email"] =  payload_dict["email"].lower()
         payload_dict.update({
             "otp": otp,
             "otp_expiry": otp_expiry,
             "is_verified": False,
-            "full_name": None,
-            "nick_name": None,
             "country_code": None,
             "mobile_code": None,
-            "phone_number": None,
             "location": None,
-            "DOB": None,
-            "bio": None,
             "profile_photo": None,
-            "schedule_call_time": "21:00",
-            "schedule_dairy_time": "21:00",
-            "num_journals": 0,
-            "num_books": 0,
             "is_active": True,
             "is_blocked": False,
             "is_auth": False,
             "fcm_token":None,
             "platform": None,
             "category": None,
-            "remaining_books": package["book_count"],
-            "subscription_type": package["package_name"],
             "subscription": {
-                "package_id": package["_id"],
-                "package_name": package["package_name"],
-                "price":package["price"],
-                "activated_at": now_utc(),
+                "package_id": None,
+                "package_name": None,
+                "price": 0,
+                "activated_at":None,
                 "expires_at": None,
                 "status": "Active",
-                "is_active": package["is_active"]
+                "is_active": False,
+                "credits": 0
             },
-            "created_at": datetime.utcnow(),
-            "updated_at": datetime.utcnow(),
+            "created_at": now_utc(),
+            "updated_at": now_utc(),
         })
 
         user = await crud.create_user(payload_dict)
         mail_sent = await send_mail.send_otp_email(user, user["otp"]) 
 
         if mail_sent:
-            return {
-                "message": "OTP sent successfully",
+            return { "status": True, "message": "OTP sent successfully", "data": { 
                 "user_id": str(user["_id"]),
-                "email": user["email"]
-            }
+                "email": user["email"] }
+                }
         else:
             await crud.delete_user(user["_id"])
             raise HTTPException(status_code=500, detail="Failed to send OTP email. Please try again.")
-
-    except HTTPException as e:
-        raise e
-    except Exception as e:
-        print(f"Internal error in register(): {e}")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-    
+        
 @router.post("/verifyotp")
 async def verify_otp(payload: schemas.VERIFYOTP, request: Request):
-    try:
         email = payload.email
         otp = payload.otp
 
@@ -167,29 +146,18 @@ async def verify_otp(payload: schemas.VERIFYOTP, request: Request):
                     "platform": payload.platform,
                 },
             )
-
             request.session["user_id"] = str(user["_id"])
-
             return {
                 "message": "Verification successful.",
                 "user_name": user.get("name"),
                 "access_token": token,
                 "is_active": True,
-                "is_auth": True,
-                "email": user["email"],
-                "signup_method": user["signup_method"]
+                "is_verified": True,
+                "email": user.get("email", "N/A"),
             }
-
         else:
             raise HTTPException(status_code=403, detail="Invalid OTP.")
-
-    except HTTPException as e:
-        raise e
-
-    except Exception as e:
-        print(f"Internal server error: {e}")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-
+        
 @router.post("/resendotp")
 async def resendotp(payload: dict, request: Request):
     try:
@@ -264,26 +232,6 @@ async def login(payload: schemas.LoginRequest, request: Request):
         print(f"Internal server error at login(): {e}")
         raise HTTPException(status_code=500, detail="Internal Server Error")
     
-@router.get("/countries")
-async def countries(request: Request):
-    try:
-            all_countries = await countries_collection.find({"status": "Active"}) \
-                .sort("countryName", 1) \
-                .collation({"locale": "en", "strength": 2}) \
-                .to_list(length=None)
-
-            return {
-                "countries": serialize_docs(all_countries)
-            }
-
-    except HTTPException as e:
-        raise e
-    except Exception as e:
-        print(f"Internal server error at countries(): {e}")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-    
-
-
 @router.post("/forgot-password/sendotp")
 async def sendotp(payload: dict, request: Request):
     try:
@@ -401,7 +349,7 @@ async def logout(request: Request):
         raise HTTPException(status_code=500, detail="Internal Server Error")
 
 @router.post("/google/signin")
-async def google_signin(payload: auth_models.GoogleLoginRequest, request: Request):
+async def google_signin(payload: auth_schema.GoogleLoginRequest, request: Request):
     try:
         try:
             idinfo = id_token.verify_oauth2_token(
@@ -510,14 +458,8 @@ async def google_signin(payload: auth_models.GoogleLoginRequest, request: Reques
         print(f"Google Signin Error: {e}")
         raise HTTPException(status_code=500, detail="Internal Server Error")
 
-from fastapi import APIRouter, HTTPException, Request
-import httpx, json
-import jwt
-from jwt.algorithms import RSAAlgorithm
-from datetime import datetime
-
 @router.post("/apple/signin")
-async def apple_signin(payload: auth_models.AppleLoginRequest, request: Request):
+async def apple_signin(payload: auth_schema.AppleLoginRequest, request: Request):
     try:
         async with httpx.AsyncClient() as client:
             res = await client.get(APPLE_KEYS_URL)
